@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dimitri & Maria — Nosso Álbum Digital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-pink-1: #ffd1e3;
+      --bg-pink-2: #ff9ec4;
+      --book-pink: #d84b82;
+      --book-pink-dark: #9e1f50;
+      --line-gold-pink: #ffe3ee;
+      --paper-cream: #fffdf7;
+      --paper-edge: #f3e4c8;
+      --booth-blue: #1565c0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      font-family: 'Montserrat', sans-serif;
+      background: radial-gradient(circle at top, #ffe6f0 0%, var(--bg-pink-1) 45%, var(--bg-pink-2) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #4a152b;
+      position: relative;
+    }
+
+    /* Corações flutuantes */
+    .floating-hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .heart-particle {
+      position: absolute;
+      bottom: -30px;
+      color: rgba(255, 255, 255, 0.6);
+      animation: floatUp linear infinite;
+      user-select: none;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.85; }
+      85% { opacity: 0.75; }
+      100% { transform: translateY(-110vh) scale(1.25) rotate(25deg); opacity: 0; }
+    }
+
+    /* Barra superior discreta */
+    .top-bar {
+      position: fixed;
+      top: 8px;
+      right: 10px;
+      z-index: 100;
+      display: flex;
+      gap: 6px;
+    }
+    .tool-btn {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid #e05288;
+      color: #b0255b;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(176, 37, 91, 0.2);
+      transition: transform 0.2s;
+    }
+    .tool-btn:hover { transform: scale(1.04); }
+
+    /* Palco Central */
+    .stage {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 920px;
+      padding: 42px 10px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ==================== LIVRO FECHADO (CAPA & CONTRACAPA) ==================== */
+    .closed-book-wrapper {
+      width: 100%;
+      max-width: 390px;
+      aspect-ratio: 3 / 4.25;
+      max-height: 82dvh;
+      position: relative;
+      perspective: 1800px;
+      transition: transform 0.5s ease, opacity 0.4s ease;
+    }
+
+    .closed-book-card {
+      width: 100%;
+      height: 100%;
+      border-radius: 10px 22px 22px 10px;
+      background: linear-gradient(145deg, #e55990 0%, #c93770 55%, #a82458 100%);
+      box-shadow:
+        -12px 16px 32px rgba(130, 24, 66, 0.4),
+        inset 14px 0 18px rgba(0, 0, 0, 0.15),
+        6px 6px 0 #fff7e6,
+        9px 9px 0 #e6d2b5,
+        12px 12px 0 #9e1f50;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 18px 20px 28px;
+      color: var(--line-gold-pink);
+      cursor: pointer;
+    }
+
+    .book-spine-closed {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 22px;
+      background: linear-gradient(90deg, rgba(80, 10, 38, 0.5) 0%, rgba(255, 255, 255, 0.25) 45%, rgba(80, 10, 38, 0.25) 100%);
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .cover-ornament-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .cover-top-banner {
+      position: relative;
+      z-index: 3;
+      margin-top: 8px;
+      background: rgba(255, 227, 238, 0.16);
+      border: 1.5px solid rgba(255, 227, 238, 0.8);
+      padding: 4px 16px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #fff0f6;
+    }
+
+    .cover-arch-frame {
+      position: relative;
+      z-index: 3;
+      width: 56%;
+      aspect-ratio: 3 / 3.9;
+      border-radius: 999px 999px 14px 14px;
+      border: 3px solid #ffe3ee;
+      box-shadow: 0 0 0 5px rgba(255, 227, 238, 0.22), 0 10px 20px rgba(90, 12, 42, 0.45);
+      overflow: hidden;
+      background: #ffb3d0;
+    }
+    .cover-arch-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .cover-title-block {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+    }
+    .cover-names {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(27px, 7vw, 35px);
+      font-weight: 700;
+      font-style: italic;
+      color: #fff5f9;
+      text-shadow: 0 2px 10px rgba(95, 12, 45, 0.6);
+    }
+    .cover-ribbon {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 3px 16px;
+      border-top: 1px solid rgba(255, 227, 238, 0.75);
+      border-bottom: 1px solid rgba(255, 227, 238, 0.75);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #ffe3ee;
+    }
+
+    .tap-hint {
+      position: relative;
+      z-index: 5;
+      background: #ffffff;
+      color: #b0255b;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(95, 12, 45, 0.35);
+      animation: pulseBtn 1.8s infinite;
+      cursor: pointer;
+      border: none;
+    }
+    @keyframes pulseBtn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* ==================== LIVRO ABERTO DE VERDADE (IGUAL AO DESENHO) ==================== */
+    .open-book-container {
+      width: 100%;
+      max-width: 880px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      perspective: 2200px;
+    }
+
+    /* Capa dura rosa por baixo de todo o livro aberto */
+    .book-hardcover-base {
+      width: 100%;
+      background: linear-gradient(180deg, #c93770 0%, #9e1f50 100%);
+      border: 3px solid #6e1135;
+      border-radius: 14px;
+      padding: 8px 10px 16px;
+      box-shadow: 0 18px 36px rgba(105, 16, 51, 0.45);
+      position: relative;
+    }
+
+    /* Pilha de folhas empilhadas nas laterais e base (efeito livro grosso) */
+    .book-pages-stack {
+      width: 100%;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          #e8d5b5 0px,
+          #fff9eb 2px,
+          #dfcaa6 4px
+        );
+      border: 2px solid #7d4e2d;
+      border-radius: 10px;
+      padding: 0 8px 10px;
+      position: relative;
+      box-shadow: 0 6px 0 #d4be98, 0 9px 0 #bfa57a;
+    }
+
+    /* As duas folhas abertas lado a lado com curvatura de livro no topo */
+    .book-spread {
+      width: 100%;
+      min-height: 490px;
+      max-height: 76dvh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      transform-style: preserve-3d;
+    }
+
+    /* Animação de virar a página */
+    .book-spread.turning-next .right-sheet {
+      animation: flipPageNext 0.55s cubic-bezier(0.35, 0.05, 0.25, 1);
+      transform-origin: left center;
+    }
+    .book-spread.turning-prev .left-sheet {
+      animation: flipPagePrev 0.55s cubic-bezier(0.35, 0.05, 0.25, 1);
+      transform-origin: right center;
+    }
+    @keyframes flipPageNext {
+      0% { transform: rotateY(0deg); filter: brightness(1); }
+      50% { transform: rotateY(-55deg); filter: brightness(0.85); }
+      100% { transform: rotateY(0deg); filter: brightness(1); }
+    }
+    @keyframes flipPagePrev {
+      0% { transform: rotateY(0deg); filter: brightness(1); }
+      50% { transform: rotateY(55deg); filter: brightness(0.85); }
+      100% { transform: rotateY(0deg); filter: brightness(1); }
+    }
+
+    /* Folha Esquerda e Folha Direita com curva orgânica no topo e fundo igual ao desenho */
+    .sheet {
+      background: radial-gradient(circle at center, #fffef9 55%, #f7ebd2 100%);
+      border: 2px solid #6e472b;
+      padding: 16px 14px 14px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .left-sheet {
+      border-radius: 18px 28px 18px 10px / 14px 22px 14px 8px;
+      border-right: 1px solid #b5946b;
+      box-shadow: inset -18px 0 26px rgba(138, 102, 66, 0.22);
+    }
+
+    .right-sheet {
+      border-radius: 28px 18px 10px 18px / 22px 14px 8px 14px;
+      border-left: 1px solid #b5946b;
+      box-shadow: inset 18px 0 26px rgba(138, 102, 66, 0.22);
+    }
+
+    /* Lombada central curvada + buraco da encadernação embaixo igual à foto */
+    .center-crease {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 50%;
+      width: 24px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, rgba(110, 71, 43, 0) 0%, rgba(110, 71, 43, 0.28) 50%, rgba(110, 71, 43, 0) 100%);
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    /* Miolo arredondado da encadernação na parte inferior central */
+    .spine-hollow-arch {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      height: 22px;
+      background: #2b131d;
+      border: 3px solid #bfa57a;
+      border-radius: 50% 50% 0 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    /* Duas fitinhas marcadoras saindo por baixo do livro igual ao desenho (azul e rosa/vermelha) */
+    .bookmark-ribbon-blue {
+      position: absolute;
+      bottom: -18px;
+      left: 24%;
+      width: 54px;
+      height: 24px;
+      background: linear-gradient(180deg, #2196f3, #1565c0);
+      border: 2px solid #0d3c75;
+      border-radius: 0 0 8px 4px;
+      transform: skewX(-16deg);
+      z-index: 18;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+    }
+
+    .bookmark-ribbon-pink {
+      position: absolute;
+      bottom: -22px;
+      right: 26%;
+      width: 32px;
+      height: 30px;
+      background: linear-gradient(180deg, #ff4081, #c2185b);
+      border: 2px solid #7a0c36;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+      transform: rotate(-10deg);
+      z-index: 18;
+      pointer-events: none;
+    }
+
+    /* ==================== CONTEÚDOS DENTRO DAS FOLHAS ==================== */
+    .sheet-inner-box {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      gap: 6px;
+    }
+
+    /* Guarda interna rosa com bolinhas */
+    .pink-endpaper-card {
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      background:
+        radial-gradient(circle, rgba(255, 224, 236, 0.45) 2px, transparent 2.5px),
+        linear-gradient(145deg, #de5289 0%, #b52c62 100%);
+      background-size: 22px 22px, 100% 100%;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff5f9;
+      box-shadow: inset 0 0 16px rgba(85, 12, 41, 0.35);
+    }
+
+    /* Ex Libris */
+    .ex-libris-card {
+      width: 100%;
+      flex: 1;
+      background: #fffdf8;
+      border: 2px solid #d49ab1;
+      padding: 10px 8px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    .belongs-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #7d2948;
+    }
+    .maria-display-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(30px, 5vw, 40px);
+      font-weight: 700;
+      font-style: italic;
+      color: #c93770;
+      line-height: 1;
+    }
+    .together-since-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #6b243f;
+      line-height: 1.25;
+    }
+
+    .heart-clasp-btn {
+      margin-top: -18px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      filter: drop-shadow(0 4px 8px rgba(120, 18, 58, 0.4));
+      transition: transform 0.2s;
+    }
+    .heart-clasp-btn:hover { transform: scale(1.08); }
+    .heart-clasp-label {
+      background: #fff0f6;
+      color: #b0255b;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid #f48bb4;
+    }
+
+    /* Página do Relógio */
+    .clock-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 21px;
+      font-weight: 700;
+      color: #b82960;
+    }
+    .clock-body-text {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #5c1c35;
+    }
+    .clock-date-footer {
+      background: #ffe3ee;
+      border: 1px dashed #d84b82;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #9e1f50;
+      line-height: 1.35;
+    }
+
+    /* Papel Branco tipo Carta (PARA MARIA) */
+    .letter-paper {
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      border-radius: 8px;
+      border: 1px solid #f2c4d6;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(160, 40, 86, 0.1);
+      background-image: repeating-linear-gradient(
+        to bottom,
+        #ffffff 0px,
+        #ffffff 21px,
+        #fce8f0 22px
+      );
+    }
+    .letter-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #c93770;
+      margin-bottom: 6px;
+      text-decoration: underline wavy #f48bb4;
+    }
+    .letter-content {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(16px, 2.3vw, 19px);
+      font-weight: 700;
+      line-height: 1.28;
+      color: #421426;
+      text-align: left;
+    }
+
+    /* Cabine de Fotos Rosa com Luzes e Letras Azuis */
+    .photobooth-wrapper {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #ff9ec4 0%, #ff7eb3 100%);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .booth-marquee {
+      width: 100%;
+      background: #ffd6e7;
+      border: 3px dotted #fff59d;
+      box-shadow: 0 0 0 2px #e05288, 0 0 12px #fff59d;
+      border-radius: 8px;
+      padding: 4px 6px;
+      text-align: center;
+      animation: marqueeBlink 1.1s infinite alternate;
+    }
+    @keyframes marqueeBlink {
+      0% { border-color: #fff59d; }
+      100% { border-color: #ffffff; }
+    }
+    .booth-blue-text {
+      color: var(--booth-blue);
+      font-weight: 900;
+      text-shadow: 0 1px 0 #ffffff;
+    }
+    .booth-curtain-area {
+      width: 100%;
+      flex: 1;
+      margin: 6px 0;
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+      border: 2px solid #ffe3ee;
+      background: repeating-linear-gradient(90deg, #f06292 0px, #f8bbd0 10px, #ec407a 20px);
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding: 8px 6px 4px;
+    }
+    .booth-curtain-area::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 9px;
+      background: #ad1457;
+      z-index: 4;
+    }
+    .photo-strip {
+      position: relative;
+      z-index: 3;
+      width: 45%;
+      height: 97%;
+      background: #ffeef5;
+      border: 1.5px solid #f48bb4;
+      border-radius: 5px;
+      padding: 7px 4px 3px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 4px 10px rgba(90, 12, 42, 0.3);
+    }
+    .strip-slot {
+      width: 100%;
+      height: 19.5%;
+      background: #ffcce0;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .strip-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .strip-caption {
+      font-size: 9.5px;
+      text-align: center;
+    }
+    .booth-bottom-label {
+      background: #ffe3ee;
+      padding: 3px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #ffffff;
+      font-size: 11px;
+    }
+
+    /* Quebra-Cabeça (NOSSO RETRATO VIDAA) */
+    .puzzle-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 19px;
+      font-weight: 700;
+      color: #c93770;
+    }
+    .puzzle-sub {
+      font-size: 10px;
+      font-weight: 700;
+      color: #7d2948;
+    }
+    .puzzle-board {
+      width: 174px;
+      height: 174px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 2px;
+      background: #ffd6e7;
+      border: 3px solid #d84b82;
+      border-radius: 8px;
+      padding: 2px;
+      transition: all 0.4s ease;
+    }
+    .puzzle-board.completed {
+      gap: 0;
+      padding: 0;
+      border: 5px solid #e05288;
+      box-shadow: 0 0 0 3px #ffd6e7, 0 8px 20px rgba(176, 37, 91, 0.4);
+    }
+    .puzzle-slot {
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px dashed #e05288;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .puzzle-board.completed .puzzle-slot { border: none; border-radius: 0; }
+    .puzzle-tray {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      width: 100%;
+      padding: 5px;
+      background: #fff0f6;
+      border-radius: 8px;
+      border: 1px solid #f4b6cf;
+    }
+    .puzzle-piece {
+      width: 36px;
+      height: 36px;
+      border-radius: 4px;
+      cursor: pointer;
+      border: 1px solid #ffffff;
+      background-size: 300% 300%;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.18);
+    }
+    .puzzle-piece.selected {
+      outline: 2.5px solid #1565c0;
+      transform: scale(1.1);
+    }
+    .puzzle-slot .puzzle-piece {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 0;
+    }
+    .puzzle-win-msg {
+      display: none;
+      background: #ffe3ee;
+      border: 1.5px solid #d84b82;
+      color: #a61c50;
+      font-weight: 800;
+      font-size: 10.5px;
+      padding: 6px 8px;
+      border-radius: 8px;
+    }
+    .puzzle-win-msg.show { display: block; }
+
+    /* A Nossa Música & Raposa */
+    .music-header-text {
+      font-size: 10px;
+      font-weight: 800;
+      color: #9e1f50;
+      line-height: 1.3;
+    }
+    .scene-container {
+      width: 100%;
+      flex: 1;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #ffd9e8 0%, #ffeef5 66%, #f8bbd0 66%, #f48fb1 100%);
+      border: 1.5px solid #f48bb4;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 6px 4px;
+    }
+    .house-wall {
+      width: 150px;
+      height: 122px;
+      background: #fff5f8;
+      border: 2.5px solid #d84b82;
+      border-radius: 8px 8px 4px 4px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 8px;
+    }
+    .house-roof {
+      position: absolute;
+      top: -13px;
+      left: -8px;
+      right: -8px;
+      height: 14px;
+      background: #c93770;
+      border-radius: 6px 6px 0 0;
+    }
+    .window-frame {
+      width: 104px;
+      height: 88px;
+      border: 3px solid #a62b5b;
+      border-radius: 6px;
+      position: relative;
+      overflow: hidden;
+      background: #ffe3ee;
+    }
+    .window-couple-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .curtain-left, .curtain-right {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 51%;
+      background: repeating-linear-gradient(90deg, #ec407a 0px, #f48fb1 6px, #d81b60 12px);
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 3;
+    }
+    .curtain-left { left: 0; }
+    .curtain-right { right: 0; }
+    .window-frame.open .curtain-left { transform: translateX(-86%); }
+    .window-frame.open .curtain-right { transform: translateX(86%); }
+
+    .thrown-pebble {
+      position: absolute;
+      bottom: 48px;
+      left: 46%;
+      width: 10px;
+      height: 8px;
+      background: #607d8b;
+      border-radius: 50%;
+      opacity: 0;
+      z-index: 6;
+    }
+    .thrown-pebble.throw { animation: throwStone 0.6s ease-out forwards; }
+    @keyframes throwStone {
+      0% { opacity: 1; transform: translate(0, 0); }
+      55% { opacity: 1; transform: translate(10px, -78px); }
+      100% { opacity: 0; transform: translate(18px, -55px); }
+    }
+
+    .fox-speech {
+      position: absolute;
+      bottom: 74px;
+      right: 6px;
+      max-width: 138px;
+      background: #ffffff;
+      border: 1.5px solid #d84b82;
+      border-radius: 10px;
+      padding: 4px 7px;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #9e1f50;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: all 0.3s ease;
+      z-index: 8;
+    }
+    .fox-speech.show { opacity: 1; transform: scale(1); }
+
+    .fox-interactive-box {
+      position: relative;
+      z-index: 5;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .fox-tap-badge {
+      background: #c93770;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: -4px;
+    }
+    .yt-audio-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffe3ee;
+      border: 1px solid #f48bb4;
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #881343;
+    }
+    .yt-play-mini {
+      background: #d84b82;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-size: 9px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Rio Chique & Placa de Madeira */
+    .river-scene {
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      border: 1.5px solid #f48bb4;
+      background: linear-gradient(180deg, #ffd1e6 0%, #ffe8f2 45%, #81d4fa 45%, #29b6f6 72%, #0288d1 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .river-shimmer {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 55%;
+      background: repeating-linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.28) 0px,
+        rgba(255, 255, 255, 0.05) 10px,
+        rgba(255, 255, 255, 0.3) 20px
+      );
+      animation: waterFlow 3s linear infinite;
+    }
+    @keyframes waterFlow {
+      0% { background-position: 0 0; }
+      100% { background-position: 0 40px; }
+    }
+    .wood-signpost {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .wood-top-board {
+      background: linear-gradient(180deg, #8d5524 0%, #6b3e19 100%);
+      color: #fff5e6;
+      border: 2px solid #4a280d;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-weight: 900;
+      font-size: 11px;
+    }
+    .wood-arrow-right {
+      margin-top: 8px;
+      margin-left: 24px;
+      background: linear-gradient(180deg, #a46834 0%, #7c491e 100%);
+      color: #fff8ee;
+      font-weight: 800;
+      font-size: 10px;
+      padding: 6px 16px 6px 10px;
+      clip-path: polygon(0% 0%, 84% 0%, 100% 50%, 84% 100%, 0% 100%);
+    }
+    .wood-arrow-left {
+      margin-top: 6px;
+      margin-right: 24px;
+      background: linear-gradient(180deg, #985e2b 0%, #704019 100%);
+      color: #fff8ee;
+      font-weight: 800;
+      font-size: 9.5px;
+      padding: 6px 10px 6px 16px;
+      clip-path: polygon(16% 0%, 100% 0%, 100% 100%, 16% 100%, 0% 50%);
+    }
+    .wood-post-pole {
+      width: 11px;
+      height: 95px;
+      margin-top: -4px;
+      background: linear-gradient(90deg, #5c3312, #8d5524, #4a280d);
+    }
+
+    /* Carta Final */
+    .final-letter-box {
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      border: 1.5px solid #f48bb4;
+      border-radius: 10px;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .final-letter-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(15px, 2.2vw, 18px);
+      font-weight: 700;
+      line-height: 1.45;
+      color: #5e1733;
+      text-align: center;
+    }
+
+    /* Contracapa */
+    .back-cover-frame {
+      width: 100%;
+      height: 100%;
+      border: 2px solid rgba(255, 227, 238, 0.75);
+      border-radius: 14px;
+      padding: 24px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+    .back-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(24px, 6.5vw, 30px);
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #fff5f9;
+    }
+    .back-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(19px, 5vw, 23px);
+      font-weight: 700;
+      line-height: 1.45;
+      color: #ffe3ee;
+    }
+    .signature-calligraphy {
+      font-family: 'Caveat', cursive;
+      font-size: 34px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1;
+    }
+    .signature-sub {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #ffd6e7;
+    }
+
+    /* Barra de navegação abaixo do livro aberto */
+    .book-controls {
+      margin-top: 26px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 20;
+    }
+    .nav-btn {
+      background: linear-gradient(135deg, #e05288 0%, #b82960 100%);
+      color: #ffffff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(176, 37, 91, 0.35);
+      transition: transform 0.2s;
+    }
+    .nav-btn:hover { transform: scale(1.05); }
+    .nav-btn.secondary {
+      background: #fff0f6;
+      color: #a62b5b;
+      border: 1.5px solid #e05288;
+      box-shadow: none;
+    }
+    .page-indicator {
+      background: rgba(255, 255, 255, 0.85);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #9e1f50;
+    }
+
+    /* Responsividade para telas muito estreitas (mantém as 2 páginas lado a lado estilo livro) */
+    @media (max-width: 600px) {
+      .stage { padding: 40px 6px 24px; }
+      .book-hardcover-base { padding: 5px 6px 12px; }
+      .book-pages-stack { padding: 0 4px 7px; }
+      .book-spread { min-height: 415px; }
+      .sheet { padding: 10px 7px 9px; }
+      .puzzle-board { width: 132px; height: 132px; }
+      .puzzle-piece { width: 28px; height: 28px; }
+      .house-wall { width: 124px; height: 102px; }
+      .window-frame { width: 86px; height: 74px; }
+    }
+
+    /* Modal Upload */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(65, 10, 32, 0.72);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff8fb;
+      border: 2px solid #e05288;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 85dvh;
+      overflow-y: auto;
+      padding: 18px;
+    }
+    .modal-box h3 { color: #b0255b; font-size: 16px; margin-bottom: 6px; }
+    .modal-box p { font-size: 12px; color: #6b243f; margin-bottom: 12px; }
+    .upload-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .upload-item {
+      background: #ffeef5;
+      border: 1px solid #f48bb4;
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #881343;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .upload-item input { font-size: 10px; width: 100%; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  </style>
+</head>
+<body>
+
+  <div class="floating-hearts" id="floatingHearts"></div>
+
+  <div class="top-bar">
+    <button class="tool-btn" onclick="openPhotoModal()">📷 Trocar Fotos</button>
+    <button class="tool-btn" onclick="downloadCustomHTML()">⬇️ Baixar HTML Pronto</button>
+  </div>
+
+  <!-- Player do YouTube oculto para tocar automaticamente na página da música -->
+  <div id="ytPlayerContainer" style="position:fixed; width:1px; height:1px; opacity:0.01; pointer-events:none; overflow:hidden;"></div>
+
+  <main class="stage" id="stageContainer"></main>
+
+  <!-- Modal de Upload de Fotos -->
+  <div class="modal-backdrop" id="photoModal">
+    <div class="modal-box">
+      <h3>📸 Colocar Nossas Fotos</h3>
+      <p>Selecione as fotos ou deixe os arquivos <code>capa.jpg</code>, <code>foto1.jpg</code>..<code>foto8.jpg</code>, <code>quebracabeca.jpg</code> e <code>janela.jpg</code> na mesma pasta do GitHub.</p>
+      <div class="upload-grid" id="uploadGrid"></div>
+      <div class="modal-actions">
+        <button class="nav-btn secondary" onclick="closePhotoModal()">Fechar</button>
+        <button class="nav-btn" onclick="downloadCustomHTML()">⬇️ Baixar HTML Pronto</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PHOTOS = {
+      cover: "./capa.jpg",
+      booth1: "./foto1.jpg",
+      booth2: "./foto2.jpg",
+      booth3: "./foto3.jpg",
+      booth4: "./foto4.jpg",
+      booth5: "./foto5.jpg",
+      booth6: "./foto6.jpg",
+      booth7: "./foto7.jpg",
+      booth8: "./foto8.jpg",
+      puzzle: "./quebracabeca.jpg",
+      window: "./janela.jpg"
+    };
+
+    const PHOTO_LABELS = [
+      { key: "cover", label: "Capa (capa.jpg)" },
+      { key: "booth1", label: "Cabine 1 (foto1.jpg)" },
+      { key: "booth2", label: "Cabine 2 (foto2.jpg)" },
+      { key: "booth3", label: "Cabine 3 (foto3.jpg)" },
+      { key: "booth4", label: "Cabine 4 (foto4.jpg)" },
+      { key: "booth5", label: "Cabine 5 (foto5.jpg)" },
+      { key: "booth6", label: "Cabine 6 (foto6.jpg)" },
+      { key: "booth7", label: "Cabine 7 (foto7.jpg)" },
+      { key: "booth8", label: "Cabine 8 (foto8.jpg)" },
+      { key: "puzzle", label: "Quebra-Cabeça (quebracabeca.jpg)" },
+      { key: "window", label: "Janela (janela.jpg)" }
+    ];
+
+    /*
+      Estados do livro:
+      0 = Capa fechada rosa ("Dimitri & Maria")
+      1 = Livro Aberto — Folha 1 (Ex Libris + Coração Rosa) & Folha 2 (Relógio Grande)
+      2 = Livro Aberto — Folha 3 (Carta PARA MARIA) & Folha 4 (Cabine de Fotos Rosa)
+      3 = Livro Aberto — Folha 5 (Quebra-Cabeça NOSSO RETRATO VIDAA) & Folha 6 (A Nossa Música + Raposa)
+      4 = Livro Aberto — Folha 7 (Rio Chique + Próximos Destinos) & Folha 8 (Carta Final MINHA PATROA)
+      5 = Contracapa fechada ao contrário ("PARA SEMPRE" + Assinatura D & M)
+    */
+    let currentSpread = 0;
+    const maxSpread = 5;
+
+    // ==================== YOUTUBE API ====================
+    let ytPlayer = null;
+    let ytReady = false;
+    let shouldAutoplayMusic = false;
+
+    const tag = document.createElement('script');
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(tag);
+
+    function onYouTubeIframeAPIReady() {
+      ytPlayer = new YT.Player('ytPlayerContainer', {
+        height: '200',
+        width: '200',
+        videoId: 'F1BhrYdtPj0',
+        playerVars: {
+          autoplay: 0,
+          loop: 1,
+          playlist: 'F1BhrYdtPj0',
+          playsinline: 1
+        },
+        events: {
+          onReady: () => {
+            ytReady = true;
+            if (shouldAutoplayMusic) playLoveSong();
+          }
+        }
+      });
+    }
+
+    function playLoveSong() {
+      shouldAutoplayMusic = true;
+      if (ytReady && ytPlayer && typeof ytPlayer.playVideo === 'function') {
+        ytPlayer.unMute();
+        ytPlayer.setVolume(100);
+        ytPlayer.playVideo();
+      }
+    }
+
+    // ==================== NAVEGAÇÃO DO LIVRO ====================
+    function goToSpread(nextIdx, direction = 'next') {
+      if (nextIdx < 0 || nextIdx > maxSpread) return;
+
+      // Quando chegar na folha dupla 3 (onde está a página da música), toca automaticamente
+      if (nextIdx === 3) {
+        playLoveSong();
+      }
+
+      const spreadEl = document.getElementById('bookSpread');
+      if (spreadEl && currentSpread >= 1 && currentSpread <= 4 && nextIdx >= 1 && nextIdx <= 4) {
+        spreadEl.classList.add(direction === 'next' ? 'turning-next' : 'turning-prev');
+        setTimeout(() => {
+          currentSpread = nextIdx;
+          renderBook();
+        }, 260);
+      } else {
+        currentSpread = nextIdx;
+        renderBook();
+      }
+    }
+
+    function renderBook() {
+      const stage = document.getElementById('stageContainer');
+
+      // 0: CAPA FECHADA ROSA
+      if (currentSpread === 0) {
+        stage.innerHTML = `
+          <div class="closed-book-wrapper">
+            <div class="closed-book-card" onclick="goToSpread(1, 'next')">
+              <div class="book-spine-closed"></div>
+              <svg class="cover-ornament-svg" viewBox="0 0 360 510" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="26" y="14" width="320" height="482" rx="14" stroke="#ffe3ee" stroke-width="1.5" stroke-opacity="0.8"/>
+                <rect x="33" y="21" width="306" height="468" rx="10" stroke="#ffe3ee" stroke-width="0.9" stroke-dasharray="4 3" stroke-opacity="0.75"/>
+                <path d="M68 42C57 45 51 57 54 68C57 79 69 85 80 82C71 80 65 72 65 62C65 53 70 45 68 42Z" stroke="#ffe3ee" stroke-width="1.5"/>
+                <circle cx="92" cy="48" r="2" fill="#ffe3ee"/>
+                <circle cx="298" cy="76" r="32" stroke="#ffe3ee" stroke-width="1.3"/>
+                <circle cx="298" cy="76" r="24" stroke="#ffe3ee" stroke-width="0.9"/>
+                <line x1="298" y1="44" x2="298" y2="108" stroke="#ffe3ee" stroke-width="0.9"/>
+                <line x1="266" y1="76" x2="330" y2="76" stroke="#ffe3ee" stroke-width="0.9"/>
+                <path d="M155 48H175V58C175 63 170 67 165 67C160 67 155 63 155 58V48Z" stroke="#ffe3ee" stroke-width="1.3"/>
+                <path d="M195 48H215V58C215 63 210 67 205 67C200 67 195 63 195 58V48Z" stroke="#ffe3ee" stroke-width="1.3"/>
+                <rect x="46" y="165" width="34" height="24" rx="3" transform="rotate(-12 46 165)" stroke="#ffe3ee" stroke-width="1.3"/>
+                <path d="M300 185C300 172 318 172 318 185C318 195 312 202 312 206H306C306 202 300 195 300 185Z" stroke="#ffe3ee" stroke-width="1.3"/>
+                <path d="M64 345C64 338 74 338 74 345C74 338 84 338 84 345C84 355 74 362 74 362C74 362 64 355 64 345Z" stroke="#ffe3ee" stroke-width="1.4"/>
+                <path d="M95 445C95 430 112 430 112 442C112 452 128 452 132 444C135 456 122 465 106 465C94 465 90 454 95 445Z" stroke="#ffe3ee" stroke-width="1.3"/>
+                <circle cx="186" cy="454" r="18" stroke="#ffe3ee" stroke-width="1.3"/>
+                <rect x="235" y="444" width="28" height="20" rx="3" stroke="#ffe3ee" stroke-width="1.3"/>
+                <ellipse cx="294" cy="442" rx="14" ry="18" transform="rotate(28 294 442)" stroke="#ffe3ee" stroke-width="1.3"/>
+              </svg>
+
+              <div class="cover-top-banner">O ÁLBUM DA NOSSA HISTÓRIA</div>
+
+              <div class="cover-arch-frame">
+                <img src="${PHOTOS.cover}" alt="Dimitri e Maria" />
+              </div>
+
+              <div class="cover-title-block">
+                <div class="cover-names">Dimitri & Maria</div>
+                <div class="cover-ribbon">DESDE 16 • 03 • 2026</div>
+              </div>
+
+              <button class="tap-hint" onclick="event.stopPropagation(); goToSpread(1, 'next')">✨ Clique para abrir o livro ✨</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 5: CONTRACAPA FECHADA AO CONTRÁRIO
+      if (currentSpread === 5) {
+        stage.innerHTML = `
+          <div class="closed-book-wrapper">
+            <div class="closed-book-card" style="border-radius: 22px 10px 10px 22px; padding: 24px 26px 20px 18px; cursor: default;">
+              <div class="book-spine-closed" style="left:auto; right:0;"></div>
+              <div class="back-cover-frame">
+                <div style="font-size: 22px;">✨🌹✨</div>
+                <div class="back-title">PARA SEMPRE</div>
+                <div class="back-quote">
+                  A MELHOR PARTE DA NOSSA HISTORIA AINDA NÃO ACNTECEU MAS VAI ACONTECER.
+                </div>
+                <div>
+                  <svg width="110" height="24" viewBox="0 0 120 26">
+                    <path d="M10 18 Q 35 4, 60 16 T 110 12" stroke="#ffe3ee" stroke-width="2" fill="none" stroke-linecap="round"/>
+                  </svg>
+                  <div class="signature-calligraphy">D & M</div>
+                  <div class="signature-sub">FEITO COM AMOR E CARINHO MINHA PEQUENINA</div>
+                </div>
+                <button class="tap-hint" onclick="goToSpread(0, 'prev')">↺ Voltar para a capa</button>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 1 a 4: LIVRO ABERTO EM DUAS PÁGINAS (IGUAL AO DESENHO DA IMAGEM)
+      let leftHTML = '';
+      let rightHTML = '';
+
+      if (currentSpread === 1) {
+        // Esquerda: Ex Libris (ESSE ÁLBUM PERTENCE A MARIA + Lacre Coração Rosa)
+        leftHTML = `
+          <div class="pink-endpaper-card">
+            <div class="ex-libris-card">
+              <svg width="86" height="50" viewBox="0 0 180 100" fill="none">
+                <ellipse cx="90" cy="50" rx="74" ry="38" stroke="#c97a98" stroke-width="1.6"/>
+                <path d="M52 62C58 55 72 54 82 58C90 52 106 53 114 59C124 56 132 61 128 67C115 72 64 72 52 62Z" fill="#f8dce7" stroke="#b85d80" stroke-width="1.2"/>
+                <circle cx="90" cy="36" r="9" fill="#ffe6f0" stroke="#b85d80" stroke-width="1.3"/>
+              </svg>
+              <div style="font-size:8px; letter-spacing:2.5px; color:#a65c78; font-weight:700;">E X   L I B R I S</div>
+              <div class="belongs-label">ESSE ÁLBUM PERTENCE A</div>
+              <div class="maria-display-name">MARIA</div>
+              <div class="together-since-text">estamos juntos desde<br>16 março de 2026</div>
+            </div>
+
+            <button class="heart-clasp-btn" onclick="goToSpread(2, 'next')" title="Clique no coração para passar a página">
+              <svg width="62" height="56" viewBox="0 0 100 92">
+                <polygon points="36,68 24,90 36,84 44,91 46,68" fill="#d84b82"/>
+                <polygon points="64,68 76,90 64,84 56,91 54,68" fill="#c93770"/>
+                <path d="M50 82 C50 82 10 56 10 29 C10 14 22 5 35 5 C43 5 48 10 50 15 C52 10 57 5 65 5 C78 5 90 14 90 29 C90 56 50 82 50 82 Z"
+                      fill="#ff5c99" stroke="#ffb3d1" stroke-width="3"/>
+                <text x="50" y="45" text-anchor="middle" fill="#fff5f9" font-family="Cormorant Garamond, serif" font-weight="bold" font-size="16">D & M</text>
+              </svg>
+              <span class="heart-clasp-label">💗 Clique no coração</span>
+            </button>
+          </div>
+        `;
+
+        // Direita: Relógio Grande
+        rightHTML = `
+          <div class="sheet-inner-box">
+            <div style="width: 118px; height: 118px; margin: 0 auto;">
+              <svg viewBox="0 0 200 200" width="100%" height="100%">
+                <circle cx="100" cy="100" r="92" fill="#ff85b3" stroke="#b82960" stroke-width="6"/>
+                <circle cx="100" cy="100" r="80" fill="#fff9fc" stroke="#e05288" stroke-width="3"/>
+                <text x="100" y="38" text-anchor="middle" font-family="Cormorant Garamond, serif" font-weight="bold" font-size="18" fill="#a62b5b">XII</text>
+                <text x="164" y="106" text-anchor="middle" font-family="Cormorant Garamond, serif" font-weight="bold" font-size="18" fill="#a62b5b">III</text>
+                <text x="100" y="172" text-anchor="middle" font-family="Cormorant Garamond, serif" font-weight="bold" font-size="18" fill="#a62b5b">VI</text>
+                <text x="36" y="106" text-anchor="middle" font-family="Cormorant Garamond, serif" font-weight="bold" font-size="18" fill="#a62b5b">IX</text>
+                <line x1="100" y1="100" x2="72" y2="62" stroke="#881343" stroke-width="5" stroke-linecap="round"/>
+                <line x1="100" y1="100" x2="88" y2="34" stroke="#d84b82" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="100" cy="100" r="7" fill="#b82960"/>
+                <rect x="68" y="122" width="64" height="22" rx="6" fill="#ffe3ee" stroke="#d84b82" stroke-width="1.5"/>
+                <text x="100" y="137" text-anchor="middle" font-weight="800" font-size="13" fill="#b82960">22:56</text>
+              </svg>
+            </div>
+            <div class="clock-title">DIMITRI & MARIA</div>
+            <div class="clock-body-text">
+              O TEMPO PASSOU E SÓ CONFIRMOU O QUE A GENTE SENTIU AMOR LÁ NO COMEÇO. ERA MESMO PARA SER EU E VOCÊ AMOR.
+            </div>
+            <div class="clock-date-footer">
+              DESDE 16 DE MARÇO DE 2026 PELA RUAS NA NOITE 22:56.
+            </div>
+          </div>
+        `;
+      } else if (currentSpread === 2) {
+        // Esquerda: Papel Branco tipo Carta (PARA MARIA)
+        leftHTML = `
+          <div class="letter-paper">
+            <div class="letter-heading">PARA MARIA</div>
+            <div class="letter-content">
+              AMOR TEM DIAS QUE EU OLHO PRA VOCÊ E PENSANDO, EU TIVE TANTA SORTE KKKK. É QUE COM VOCÊ TUDO FAZ MAIS SENTIDO SABE AMOR, ATÉ OS PROBLEMAS PARECE MAIS LEVE QUANDO ESTOU AO SEU LADO VIDA. OBRIGADO POR EXISTIR NESSE MUNDO E POR SER VOCÊ MESMA, MANDONA, ESPERTA, SAPECA, SABOROSA, DELICINHA E PATROA KKKKK.
+            </div>
+          </div>
+        `;
+
+        // Direita: Cabine de Fotos Rosa com Luzes e Letras Azuis
+        rightHTML = `
+          <div class="photobooth-wrapper">
+            <div class="booth-marquee">
+              <div class="booth-blue-text" style="font-size: 11.5px;">✨ CABINE DE FOTOS AMOR ✨</div>
+            </div>
+            <div class="booth-curtain-area">
+              <div class="photo-strip">
+                <div class="strip-slot"><img src="${PHOTOS.booth1}" alt="Foto 1"></div>
+                <div class="strip-slot"><img src="${PHOTOS.booth2}" alt="Foto 2"></div>
+                <div class="strip-slot"><img src="${PHOTOS.booth3}" alt="Foto 3"></div>
+                <div class="strip-slot"><img src="${PHOTOS.booth4}" alt="Foto 4"></div>
+                <div class="strip-caption booth-blue-text">D & M</div>
+              </div>
+              <div class="photo-strip">
+                <div class="strip-slot"><img src="${PHOTOS.booth5}" alt="Foto 5"></div>
+                <div class="strip-slot"><img src="${PHOTOS.booth6}" alt="Foto 6"></div>
+                <div class="strip-slot"><img src="${PHOTOS.booth7}" alt="Foto 7"></div>
+                <div class="strip-slot"><img src="${PHOTOS.booth8}" alt="Foto 8"></div>
+                <div class="strip-caption booth-blue-text">PARA SEMPRE</div>
+              </div>
+            </div>
+            <div class="booth-bottom-label booth-blue-text">MELHORES MOMENTOS</div>
+          </div>
+        `;
+      } else if (currentSpread === 3) {
+        // Esquerda: Quebra-Cabeça (NOSSO RETRATO VIDAA)
+        leftHTML = `
+          <div class="sheet-inner-box">
+            <div>
+              <div class="puzzle-title">NOSSO RETRATO VIDAA</div>
+              <div class="puzzle-sub">amor leve cada pedaço para a tela</div>
+            </div>
+            <div class="puzzle-board" id="puzzleBoard"></div>
+            <div class="puzzle-win-msg" id="puzzleWinMsg">
+              NOSSA AMOR VOCÊ SERIA UMA OTIMA PINTORA SAPECA KKAKAKAKAKAK
+            </div>
+            <div class="puzzle-tray" id="puzzleTray"></div>
+          </div>
+        `;
+
+        // Direita: A Nossa Música + Raposa + Cortina Rosa
+        rightHTML = `
+          <div class="sheet-inner-box">
+            <div class="music-header-text">
+              A NOSSA MUSICA MINHA PRINCESA ONDE SE TORNOU, "A MUSICA DO NOSSO RELACIONAMENTO KAKAKAKAK" ESCUTA AMOR
+            </div>
+            <div class="scene-container">
+              <div class="house-wall">
+                <div class="house-roof"></div>
+                <div class="window-frame" id="houseWindow">
+                  <img src="${PHOTOS.window}" alt="Nós dois" class="window-couple-photo" />
+                  <div class="curtain-left"></div>
+                  <div class="curtain-right"></div>
+                </div>
+              </div>
+
+              <div class="thrown-pebble" id="thrownPebble"></div>
+              <div class="fox-speech" id="foxSpeech">Apareceu essa é a musica de vocês</div>
+
+              <div class="fox-interactive-box" onclick="triggerFoxAction()">
+                <svg width="132" height="76" viewBox="0 0 210 120">
+                  <g transform="translate(135, 32) rotate(14)">
+                    <ellipse cx="22" cy="48" rx="16" ry="20" fill="#d9823b" stroke="#6e350c" stroke-width="2"/>
+                    <ellipse cx="22" cy="28" rx="12" ry="14" fill="#e69955" stroke="#6e350c" stroke-width="2"/>
+                    <circle cx="22" cy="38" r="5" fill="#4a2105"/>
+                    <rect x="19" y="-8" width="6" height="26" fill="#6e350c"/>
+                  </g>
+                  <path d="M58 92 C28 94 22 68 42 62 C52 59 62 72 66 86 Z" fill="#ff7043" stroke="#bf360c" stroke-width="2"/>
+                  <ellipse cx="86" cy="86" rx="24" ry="22" fill="#ff7043" stroke="#bf360c" stroke-width="2"/>
+                  <ellipse cx="88" cy="48" rx="28" ry="23" fill="#ff7043" stroke="#bf360c" stroke-width="2"/>
+                  <polygon points="64,34 60,10 80,27" fill="#ff7043" stroke="#bf360c" stroke-width="2"/>
+                  <polygon points="112,34 116,10 96,27" fill="#ff7043" stroke="#bf360c" stroke-width="2"/>
+                  <!-- Flor da cor rosa na orelha -->
+                  <g transform="translate(111, 22)">
+                    <circle cx="0" cy="-6" r="5" fill="#ff4081"/>
+                    <circle cx="6" cy="-2" r="5" fill="#ff80ab"/>
+                    <circle cx="4" cy="5" r="5" fill="#ff4081"/>
+                    <circle cx="-4" cy="5" r="5" fill="#ff80ab"/>
+                    <circle cx="-6" cy="-2" r="5" fill="#ff4081"/>
+                    <circle cx="0" cy="0" r="3.5" fill="#fff59d"/>
+                  </g>
+                  <path d="M60 48 C68 58 84 62 88 55 C92 62 108 58 116 48 C114 63 102 70 88 70 C74 70 62 63 60 48 Z" fill="#fff8f5"/>
+                  <circle cx="77" cy="45" r="3.5" fill="#2b1208"/>
+                  <circle cx="99" cy="45" r="3.5" fill="#2b1208"/>
+                  <ellipse cx="88" cy="53" rx="4" ry="3" fill="#2b1208"/>
+                </svg>
+                <span class="fox-tap-badge">🦊 Clique na raposa!</span>
+              </div>
+            </div>
+            <div class="yt-audio-bar">
+              <span>🎵 Nossa Música</span>
+              <button class="yt-play-mini" onclick="playLoveSong()">▶ Tocar</button>
+            </div>
+          </div>
+        `;
+      } else if (currentSpread === 4) {
+        // Esquerda: Rio Chique & Placa de Madeira (PRÓXIMOS DESTINOS)
+        leftHTML = `
+          <div class="river-scene">
+            <svg style="position:absolute; top:8px; left:10px; width:75px; height:42px;" viewBox="0 0 100 55">
+              <circle cx="28" cy="26" r="15" fill="#fff59d" opacity="0.9"/>
+              <ellipse cx="62" cy="30" rx="22" ry="10" fill="#ffffff" opacity="0.85"/>
+            </svg>
+            <div class="wood-signpost">
+              <div class="wood-top-board">PROXIMOS DESTINOS</div>
+              <div class="wood-arrow-right">LOS ANGELES ➔</div>
+              <div class="wood-arrow-left">⬅ Mystic Falls na Georgia</div>
+              <div class="wood-post-pole"></div>
+            </div>
+            <div class="river-shimmer"></div>
+          </div>
+        `;
+
+        // Direita: Carta Final (MINHA PATROA...)
+        rightHTML = `
+          <div class="final-letter-box">
+            <div style="font-size: 22px; margin-bottom: 6px;">💌💖</div>
+            <div class="final-letter-text">
+              MINHA PATROA FIZ ESSE SITE PRA VOCÊ AMOR SEI QUE É MAIS UM, MAS FIZ DE CORAÇÃO PRA VOCÊ AMOR, PRA VOCÊ NUNCA ESQUERCER QUE EU TE AMO MUITO MINHA GATA E SOU LOUCO POR VOCÊ. TE AMO AMOR BEIJÃO E QUANDO.
+            </div>
+          </div>
+        `;
+      }
+
+      stage.innerHTML = `
+        <div class="open-book-container">
+          <div class="book-hardcover-base">
+            <div class="book-pages-stack">
+              <div class="book-spread" id="bookSpread">
+                <div class="sheet left-sheet">${leftHTML}</div>
+                <div class="center-crease"></div>
+                <div class="sheet right-sheet">${rightHTML}</div>
+              </div>
+              <div class="spine-hollow-arch"></div>
+              <div class="bookmark-ribbon-blue"></div>
+              <div class="bookmark-ribbon-pink"></div>
+            </div>
+          </div>
+
+          <div class="book-controls">
+            <button class="nav-btn secondary" onclick="goToSpread(${currentSpread - 1}, 'prev')">← Página Anterior</button>
+            <span class="page-indicator">Folhas ${currentSpread * 2 - 1} e ${currentSpread * 2}</span>
+            <button class="nav-btn" onclick="goToSpread(${currentSpread + 1}, 'next')">
+              ${currentSpread === 4 ? 'Fechar Livro →' : 'Virar Página →'}
+            </button>
+          </div>
+        </div>
+      `;
+
+      if (currentSpread === 3) {
+        initPuzzle();
+      }
+    }
+
+    // ==================== INTERAÇÃO DA RAPOSA ====================
+    function triggerFoxAction() {
+      playLoveSong();
+      const pebble = document.getElementById('thrownPebble');
+      const speech = document.getElementById('foxSpeech');
+      const win = document.getElementById('houseWindow');
+      if (!pebble || !speech || !win) return;
+
+      pebble.classList.remove('throw');
+      void pebble.offsetWidth;
+      pebble.classList.add('throw');
+
+      setTimeout(() => {
+        speech.classList.add('show');
+        win.classList.add('open');
+      }, 500);
+    }
+
+    // ==================== QUEBRA-CABEÇA INTERATIVO ====================
+    let selectedPieceEl = null;
+
+    function initPuzzle() {
+      const board = document.getElementById('puzzleBoard');
+      const tray = document.getElementById('puzzleTray');
+      const winMsg = document.getElementById('puzzleWinMsg');
+      if (!board || !tray) return;
+
+      board.innerHTML = '';
+      tray.innerHTML = '';
+      board.classList.remove('completed');
+      winMsg.classList.remove('show');
+      selectedPieceEl = null;
+
+      for (let i = 0; i < 9; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'puzzle-slot';
+        slot.dataset.index = i;
+
+        slot.addEventListener('dragover', (e) => e.preventDefault());
+        slot.addEventListener('drop', (e) => {
+          e.preventDefault();
+          const pieceIdx = e.dataTransfer.getData('text/plain');
+          const piece = document.querySelector(`.puzzle-piece[data-index="${pieceIdx}"]`);
+          placePieceInSlot(piece, slot);
+        });
+
+        slot.addEventListener('click', () => {
+          if (selectedPieceEl) {
+            placePieceInSlot(selectedPieceEl, slot);
+            selectedPieceEl.classList.remove('selected');
+            selectedPieceEl = null;
+          }
+        });
+
+        board.appendChild(slot);
+      }
+
+      const indices = [0, 1, 2, 3, 4, 5, 6, 7, 8].sort(() => Math.random() - 0.5);
+      indices.forEach((idx) => {
+        const piece = document.createElement('div');
+        piece.className = 'puzzle-piece';
+        piece.draggable = true;
+        piece.dataset.index = idx;
+
+        const col = idx % 3;
+        const row = Math.floor(idx / 3);
+        piece.style.backgroundImage = `url("${PHOTOS.puzzle}")`;
+        piece.style.backgroundPosition = `${col * 50}% ${row * 50}%`;
+
+        piece.addEventListener('dragstart', (e) => {
+          e.dataTransfer.setData('text/plain', idx);
+        });
+
+        piece.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (selectedPieceEl === piece) {
+            piece.classList.remove('selected');
+            selectedPieceEl = null;
+            return;
+          }
+          if (selectedPieceEl) selectedPieceEl.classList.remove('selected');
+          selectedPieceEl = piece;
+          piece.classList.add('selected');
+        });
+
+        tray.appendChild(piece);
+      });
+    }
+
+    function placePieceInSlot(piece, slot) {
+      if (!piece || !slot) return;
+      const tray = document.getElementById('puzzleTray');
+      if (slot.firstChild) tray.appendChild(slot.firstChild);
+      slot.appendChild(piece);
+      checkPuzzleComplete();
+    }
+
+    function checkPuzzleComplete() {
+      const slots = document.querySelectorAll('.puzzle-slot');
+      let allCorrect = true;
+      slots.forEach((slot) => {
+        const piece = slot.firstChild;
+        if (!piece || piece.dataset.index !== slot.dataset.index) allCorrect = false;
+      });
+      if (allCorrect) {
+        document.getElementById('puzzleBoard').classList.add('completed');
+        document.getElementById('puzzleWinMsg').classList.add('show');
+        document.getElementById('puzzleTray').style.display = 'none';
+      }
+    }
+
+    // ==================== MODAL DE FOTOS & DOWNLOAD ====================
+    function openPhotoModal() {
+      const grid = document.getElementById('uploadGrid');
+      grid.innerHTML = '';
+      PHOTO_LABELS.forEach((item) => {
+        const div = document.createElement('div');
+        div.className = 'upload-item';
+        div.innerHTML = `
+          <span>${item.label}</span>
+          <input type="file" accept="image/*" onchange="handleFileUpload(event, '${item.key}')" />
+        `;
+        grid.appendChild(div);
+      });
+      document.getElementById('photoModal').classList.add('open');
+    }
+
+    function closePhotoModal() {
+      document.getElementById('photoModal').classList.remove('open');
+    }
+
+    function handleFileUpload(event, key) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        PHOTOS[key] = e.target.result;
+        renderBook();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function downloadCustomHTML() {
+      let htmlContent = document.documentElement.outerHTML;
+      const serializedPhotos = JSON.stringify(PHOTOS, null, 6);
+      htmlContent = htmlContent.replace(
+        /const PHOTOS = \{[\s\S]*?\};/,
+        `const PHOTOS = ${serializedPhotos};`
+      );
+      const blob = new Blob(['<!DOCTYPE html>\n' + htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function spawnHearts() {
+      const container = document.getElementById('floatingHearts');
+      const symbols = ['💗', '💖', '💕', '🌸', '✨'];
+      for (let i = 0; i < 18; i++) {
+        const span = document.createElement('span');
+        span.className = 'heart-particle';
+        span.textContent = symbols[i % symbols.length];
+        span.style.left = `${Math.random() * 100}%`;
+        span.style.fontSize = `${14 + Math.random() * 14}px`;
+        span.style.animationDuration = `${7 + Math.random() * 8}s`;
+        span.style.animationDelay = `${Math.random() * 6}s`;
+        container.appendChild(span);
+      }
+    }
+
+    spawnHearts();
+    renderBook();
+  </script>
+</body>
+</html>
